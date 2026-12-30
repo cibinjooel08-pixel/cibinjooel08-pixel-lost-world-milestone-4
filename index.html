@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+    <meta name="theme-color" content="#06140f">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>LOST WORLD – Jungle Ruins Adventure</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpolygon points='16,2 27,11 22,26 16,30 10,26 5,11' fill='%2325b8ff' stroke='%23a6f6ff' stroke-width='2'/%3E%3Cpolygon points='16,4 22,12 16,26 10,12' fill='%2388f0ff' opacity='0.55'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="device-pc orientation-landscape">
+    <!-- Screen-reader live region for key gameplay state changes -->
+    <div id="sr-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- Main Menu Screen -->
+    <main id="main-menu" class="screen menu-screen" aria-label="Lost World Main Menu">
+        <div class="menu-backdrop" aria-hidden="true"></div>
+        <div class="menu-vignette" aria-hidden="true"></div>
+        <div class="menu-fireflies" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span><span></span>
+        </div>
+
+        <section class="menu-panel" aria-labelledby="main-title">
+            <div class="menu-crest">
+                <div class="portrait-frame" aria-hidden="true">
+                    <div class="portrait-sprite"></div>
+                </div>
+            </div>
+
+            <p class="menu-eyebrow">ANCIENT RUINS PLATFORMER</p>
+            <h1 id="main-title" class="game-title">LOST WORLD</h1>
+            <p class="menu-subtitle">Collect the 3 lost crystals and awaken the temple portal</p>
+
+            <div class="menu-stats" aria-label="Saved player progress">
+                <div class="stat-pill">
+                    <span class="stat-label">HIGH SCORE</span>
+                    <span class="stat-value" id="menu-high-score">0</span>
+                </div>
+                <div class="stat-pill">
+                    <span class="stat-label">BEST TIME</span>
+                    <span class="stat-value" id="menu-best-time">--:--</span>
+                </div>
+                <div class="stat-pill">
+                    <span class="stat-label">CLEARS</span>
+                    <span class="stat-value" id="menu-completions">0</span>
+                </div>
+            </div>
+
+            <div class="menu-actions">
+                <button id="btn-start" class="btn btn-primary" type="button">START ADVENTURE</button>
+                <div class="menu-secondary-row">
+                    <button id="btn-how" class="btn btn-secondary" type="button" aria-expanded="false" aria-controls="instructions">HOW TO PLAY</button>
+                    <button id="btn-settings" class="btn btn-secondary" type="button" aria-expanded="false" aria-controls="settings-panel">SETTINGS</button>
+                </div>
+                <button id="btn-menu-sound" class="btn btn-ghost btn-compact" type="button" aria-pressed="true" aria-label="Mute or unmute all game audio">SOUND: ON</button>
+            </div>
+
+            <!-- How to Play Panel (auto-adapts PC vs Mobile) -->
+            <div id="instructions" class="info-panel hidden" role="region" aria-labelledby="instructions-heading">
+                <h2 id="instructions-heading">EXPEDITION CONTROLS</h2>
+
+                <div id="controls-pc" class="controls-grid">
+                    <div class="control-item"><span class="control-keys"><kbd>A</kbd> / <kbd>←</kbd></span><span class="control-desc">Move Left</span></div>
+                    <div class="control-item"><span class="control-keys"><kbd>D</kbd> / <kbd>→</kbd></span><span class="control-desc">Move Right</span></div>
+                    <div class="control-item"><span class="control-keys"><kbd>Space</kbd> / <kbd>W</kbd> / <kbd>↑</kbd></span><span class="control-desc">Jump</span></div>
+                    <div class="control-item"><span class="control-keys"><kbd>Shift</kbd> + Move</span><span class="control-desc">Run Faster</span></div>
+                    <div class="control-item"><span class="control-keys"><kbd>S</kbd> / <kbd>↓</kbd></span><span class="control-desc">Crouch / Climb Down</span></div>
+                    <div class="control-item"><span class="control-keys"><kbd>P</kbd> / <kbd>Esc</kbd></span><span class="control-desc">Pause / Resume</span></div>
+                </div>
+
+                <div id="controls-mobile" class="controls-grid hidden">
+                    <div class="control-item"><span class="control-keys"><kbd>▲</kbd> <kbd>▼</kbd> <kbd>◀</kbd> <kbd>▶</kbd></span><span class="control-desc">Move / Climb / Crouch</span></div>
+                    <div class="control-item"><span class="control-keys"><kbd>JUMP</kbd></span><span class="control-desc">Jump / Bounce</span></div>
+                    <div class="control-item"><span class="control-keys"><kbd>RUN</kbd></span><span class="control-desc">Run Faster</span></div>
+                    <div class="control-item"><span class="control-keys"><kbd>CROUCH</kbd> / <kbd>CLIMB</kbd></span><span class="control-desc">Hide / Ladder</span></div>
+                </div>
+
+                <p class="instructions-note">
+                    Search glowing bushes and cracked ruins to uncover hidden crystals! Crouch to pass through low secret passages and hide from patrolling creatures (stomp them from above, avoid side bumps — 3 hearts). Activate Waystone checkpoints, collect all 3 main crystals, and enter the awakened portal.
+                </p>
+            </div>
+
+            <!-- Audio & Accessibility Settings Panel -->
+            <div id="settings-panel" class="info-panel settings-panel hidden" role="region" aria-labelledby="settings-heading">
+                <h2 id="settings-heading">AUDIO &amp; ACCESSIBILITY</h2>
+
+                <div class="setting-row">
+                    <label for="slider-master">Master Volume</label>
+                    <div class="slider-control">
+                        <input id="slider-master" type="range" min="0" max="100" step="1" value="85" aria-label="Master Volume">
+                        <output id="val-master" for="slider-master">85%</output>
+                    </div>
+                </div>
+
+                <div class="setting-row">
+                    <label for="slider-music">Music &amp; Ambience</label>
+                    <div class="slider-control">
+                        <input id="slider-music" type="range" min="0" max="100" step="1" value="45" aria-label="Music and Ambience Volume">
+                        <output id="val-music" for="slider-music">45%</output>
+                    </div>
+                </div>
+
+                <div class="setting-row">
+                    <label for="slider-sfx">Sound Effects</label>
+                    <div class="slider-control">
+                        <input id="slider-sfx" type="range" min="0" max="100" step="1" value="75" aria-label="Sound Effects Volume">
+                        <output id="val-sfx" for="slider-sfx">75%</output>
+                    </div>
+                </div>
+
+                <div class="settings-toggles">
+                    <button id="btn-settings-mute" class="btn btn-secondary btn-small" type="button" aria-pressed="false">AUDIO: UNMUTED</button>
+                    <button id="btn-test-sfx" class="btn btn-ghost btn-small" type="button" aria-label="Play a crystal chime to test sound effects volume">TEST SOUND</button>
+                </div>
+
+                <div class="settings-divider" role="presentation"></div>
+
+                <button id="btn-reduced-motion" class="btn btn-secondary btn-small" type="button" aria-pressed="false">REDUCED MOTION: OFF</button>
+                <p id="motion-hint" class="settings-note">All settings save automatically in this browser.</p>
+            </div>
+
+            <div id="asset-error-banner" class="asset-error hidden" role="alert"></div>
+        </section>
+    </main>
+
+    <!-- Asset Preload Overlay -->
+    <div id="loading-overlay" class="overlay-screen hidden" role="status" aria-live="polite">
+        <div class="modal-card loading-card">
+            <h2 class="modal-title">ENTERING THE RUINS</h2>
+            <p id="loading-status" class="modal-subtitle">Preparing ancient relics and scenery...</p>
+            <div class="progress-track" aria-hidden="true">
+                <div id="loading-bar" class="progress-fill"></div>
+            </div>
+            <p id="loading-detail" class="loading-detail">0%</p>
+            <button id="btn-retry-load" class="btn btn-primary hidden" type="button">RETRY LOADING</button>
+        </div>
+    </div>
+
+    <!-- Gameplay Screen -->
+    <div id="game-screen" class="screen game-screen hidden">
+        <div class="game-container">
+            <header class="game-hud" aria-label="Game status bar">
+                <div class="hud-group hud-left">
+                    <span class="hud-brand">LOST WORLD</span>
+                    <div class="hearts-row" id="hearts-display" role="img" aria-label="Health: 3 of 3 hearts">
+                        <span class="heart full" aria-hidden="true"></span>
+                        <span class="heart full" aria-hidden="true"></span>
+                        <span class="heart full" aria-hidden="true"></span>
+                    </div>
+                </div>
+
+                <div class="hud-group hud-center">
+                    <div class="crystal-hud" id="crystal-hud" role="status" aria-label="Crystals collected: 0 of 3">
+                        <div class="crystal-slots" aria-hidden="true">
+                            <span class="crystal-slot slot-blue" id="slot-0"></span>
+                            <span class="crystal-slot slot-purple" id="slot-1"></span>
+                            <span class="crystal-slot slot-gold" id="slot-2"></span>
+                        </div>
+                        <span class="crystal-label">
+                            <span id="crystal-count">0</span> / 3
+                        </span>
+                    </div>
+                </div>
+
+                <div class="hud-group hud-right">
+                    <div class="hud-metric">
+                        <span class="metric-label">SCORE</span>
+                        <span class="metric-value" id="hud-score">0</span>
+                    </div>
+                    <div class="hud-metric hud-metric-best">
+                        <span class="metric-label">BEST</span>
+                        <span class="metric-value" id="hud-best">0</span>
+                    </div>
+                    <div class="hud-metric">
+                        <span class="metric-label">TIME</span>
+                        <span class="metric-value" id="hud-time">00:00</span>
+                    </div>
+                    <button id="btn-sound" class="hud-icon-btn" type="button" title="Mute / Unmute Audio" aria-label="Mute or unmute audio" aria-pressed="true">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+                            <path class="sound-waves" d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                            <path class="sound-mute hidden" d="M23 9l-6 6M17 9l6 6"></path>
+                        </svg>
+                    </button>
+                    <button id="btn-pause" class="hud-icon-btn" type="button" title="Pause (P / Esc)" aria-label="Pause game">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+                            <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+                            <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+                        </svg>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Reference-Style Mobile HUD (mobile touchscreen devices ONLY) -->
+            <div class="mobile-hud" id="mobile-hud" aria-label="Mobile game status bar">
+                <div class="mobile-hud-left">
+                    <div class="mobile-health-bar">
+                        <div class="mobile-portrait" aria-hidden="true">
+                            <div class="portrait-sprite"></div>
+                        </div>
+                        <div class="mobile-hearts-pill" id="mobile-hearts-display" role="img" aria-label="Health: 3 of 3 hearts">
+                            <span class="m-heart full" aria-hidden="true"></span>
+                            <span class="m-heart full" aria-hidden="true"></span>
+                            <span class="m-heart full" aria-hidden="true"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mobile-hud-right">
+                    <div class="mobile-crystal-pill" id="mobile-crystal-hud" role="status" aria-label="Crystals collected: 0 of 3">
+                        <svg class="m-crystal-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+                            <polygon points="12,1 20,8 17,20 12,23 7,20 4,8" fill="#2cbcff" stroke="#bdf6ff" stroke-width="1.4"/>
+                            <polygon points="12,3 17,9 12,20 7,9" fill="#9df2ff" opacity="0.55"/>
+                            <polygon points="12,3 12,20 7,9" fill="#ffffff" opacity="0.28"/>
+                        </svg>
+                        <span class="m-crystal-text"><span id="mobile-crystal-count">0</span> / 3</span>
+                    </div>
+                    <button id="btn-mobile-pause" class="mobile-hud-circle" type="button" aria-label="Pause game">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+                            <rect x="6" y="4" width="4.5" height="16" rx="1.4"></rect>
+                            <rect x="13.5" y="4" width="4.5" height="16" rx="1.4"></rect>
+                        </svg>
+                    </button>
+                    <button id="btn-mobile-settings" class="mobile-hud-circle" type="button" aria-label="Open settings">
+                        <svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor" aria-hidden="true">
+                            <path d="M19.14 12.94a7.43 7.43 0 0 0 .05-.94 7.43 7.43 0 0 0-.05-.94l2.03-1.58a.5.5 0 0 0 .12-.61l-1.92-3.32a.5.5 0 0 0-.59-.22l-2.39.96a7.1 7.1 0 0 0-1.62-.94l-.36-2.54a.49.49 0 0 0-.48-.41h-3.84a.49.49 0 0 0-.47.41l-.36 2.54a7.1 7.1 0 0 0-1.62.94l-2.39-.96a.5.5 0 0 0-.59.22L2.74 8.87a.47.47 0 0 0 .12.61l2.03 1.58a7.43 7.43 0 0 0-.05.94 7.43 7.43 0 0 0 .05.94l-2.03 1.58a.5.5 0 0 0-.12.61l1.92 3.32a.5.5 0 0 0 .59.22l2.39-.96c.5.38 1.04.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54a7.1 7.1 0 0 0 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.5.5 0 0 0-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Non-blocking Portrait Recommendation Banner (mobile portrait only) -->
+            <div id="rotate-banner" class="rotate-banner hidden" role="status" aria-live="polite">
+                <span>↻ Rotate to <strong>Landscape</strong> for the best view</span>
+                <button id="btn-dismiss-rotate" class="rotate-dismiss" type="button" aria-label="Dismiss rotate tip">×</button>
+            </div>
+
+            <div class="canvas-wrapper" id="canvas-wrapper">
+                <canvas id="gameCanvas" width="960" height="540" role="img" aria-label="Lost World 2D jungle platformer playfield">
+                    Lost World requires an HTML5 Canvas compatible browser.
+                </canvas>
+
+                <!-- Pause Overlay -->
+                <div id="pause-overlay" class="canvas-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+                    <div class="modal-card">
+                        <p class="modal-eyebrow">EXPEDITION HALTED</p>
+                        <h2 id="pause-title" class="modal-title">PAUSED</h2>
+                        <div class="result-stats">
+                            <div class="result-stat"><span>CRYSTALS</span><strong id="pause-crystals">0 / 3</strong></div>
+                            <div class="result-stat"><span>SCORE</span><strong id="pause-score">0</strong></div>
+                            <div class="result-stat"><span>TIME</span><strong id="pause-time">00:00</strong></div>
+                        </div>
+
+                        <div class="pause-quick-toggles">
+                            <button id="btn-pause-mute" class="btn btn-ghost btn-small" type="button" aria-pressed="false">AUDIO: ON</button>
+                            <button id="btn-pause-motion" class="btn btn-ghost btn-small" type="button" aria-pressed="false">MOTION: FULL</button>
+                        </div>
+
+                        <div class="modal-actions">
+                            <button id="btn-resume" class="btn btn-primary" type="button">RESUME</button>
+                            <button id="btn-pause-restart" class="btn btn-secondary" type="button">RESTART LEVEL</button>
+                            <button id="btn-pause-menu" class="btn btn-ghost" type="button">MAIN MENU</button>
+                        </div>
+                        <p class="modal-hint pc-only-hint">Press <kbd>Esc</kbd> or <kbd>P</kbd> to continue</p>
+                    </div>
+                </div>
+
+                <!-- Mobile In-Game Settings Overlay (opened via top-right gear icon) -->
+                <div id="mobile-settings-overlay" class="canvas-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="mobile-settings-title">
+                    <div class="modal-card mobile-settings-card">
+                        <p class="modal-eyebrow">GAME OPTIONS</p>
+                        <h2 id="mobile-settings-title" class="modal-title">SETTINGS</h2>
+                        <div class="setting-row">
+                            <label for="m-slider-master">Master</label>
+                            <div class="slider-control">
+                                <input id="m-slider-master" type="range" min="0" max="100" step="1" value="85" aria-label="Master Volume">
+                                <output id="m-val-master" for="m-slider-master">85%</output>
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <label for="m-slider-music">Ambience</label>
+                            <div class="slider-control">
+                                <input id="m-slider-music" type="range" min="0" max="100" step="1" value="45" aria-label="Music and Ambience Volume">
+                                <output id="m-val-music" for="m-slider-music">45%</output>
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <label for="m-slider-sfx">SFX</label>
+                            <div class="slider-control">
+                                <input id="m-slider-sfx" type="range" min="0" max="100" step="1" value="75" aria-label="Sound Effects Volume">
+                                <output id="m-val-sfx" for="m-slider-sfx">75%</output>
+                            </div>
+                        </div>
+                        <div class="pause-quick-toggles">
+                            <button id="btn-mset-mute" class="btn btn-secondary btn-small" type="button" aria-pressed="false">AUDIO: ON</button>
+                            <button id="btn-mset-motion" class="btn btn-secondary btn-small" type="button" aria-pressed="false">MOTION: FULL</button>
+                        </div>
+                        <div class="modal-actions">
+                            <button id="btn-mset-close" class="btn btn-primary" type="button">RESUME GAME</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Game Over / Victory Overlay -->
+                <div id="game-message" class="canvas-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="message-title">
+                    <div class="modal-card result-card">
+                        <div id="result-badge" class="result-badge hidden">NEW HIGH SCORE!</div>
+                        <p id="message-eyebrow" class="modal-eyebrow">TEMPLE FATE</p>
+                        <h2 id="message-title" class="modal-title">GAME OVER</h2>
+                        <p id="message-subtitle" class="modal-subtitle">You fell into the lost world!</p>
+
+                        <div class="result-stats result-stats-wide">
+                            <div class="result-stat"><span>SCORE</span><strong id="result-score">0</strong></div>
+                            <div class="result-stat"><span>HIGH SCORE</span><strong id="result-best">0</strong></div>
+                            <div class="result-stat"><span>CRYSTALS</span><strong id="result-crystals">0 / 3</strong></div>
+                            <div class="result-stat"><span>TIME</span><strong id="result-time">00:00</strong></div>
+                        </div>
+
+                        <p id="result-bonus" class="result-bonus hidden"></p>
+
+                        <div class="modal-actions">
+                            <button id="btn-checkpoint" class="btn btn-primary hidden" type="button">FROM CHECKPOINT</button>
+                            <button id="btn-restart" class="btn btn-primary" type="button">PLAY AGAIN</button>
+                            <button id="btn-menu" class="btn btn-secondary" type="button">MAIN MENU</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Compact Desktop Keyboard Bar (PC only) -->
+            <footer class="controls-bar" aria-label="Keyboard controls summary">
+                <span><kbd>A</kbd>/<kbd>D</kbd> or <kbd>←</kbd>/<kbd>→</kbd> Move</span>
+                <span><kbd>Shift</kbd> Run</span>
+                <span><kbd>Space</kbd>/<kbd>W</kbd>/<kbd>↑</kbd> Jump</span>
+                <span><kbd>S</kbd>/<kbd>↓</kbd> Crouch / Hide</span>
+                <span><kbd>W</kbd>/<kbd>S</kbd> Climb Ladder</span>
+                <span><kbd>P</kbd>/<kbd>Esc</kbd> Pause</span>
+            </footer>
+
+            <!-- Reference-Based Mobile Touch Controls (mobile touchscreen devices ONLY) -->
+            <div class="touch-controls" id="touch-controls" role="group" aria-label="Mobile touch controls">
+                <!-- Left Side: 4-Way Diamond Directional Pad -->
+                <div class="touch-dpad-diamond" id="touch-dpad" data-touch-zone="move">
+                    <button class="touch-btn touch-dir dpad-up" data-key="arrowup" type="button" aria-label="Up or Climb">
+                        <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M12 6l7 10H5L12 6z"/></svg>
+                    </button>
+                    <button class="touch-btn touch-dir dpad-left" data-key="arrowleft" type="button" aria-label="Move Left">
+                        <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M6 12l10-7v14L6 12z"/></svg>
+                    </button>
+                    <button class="touch-btn touch-dir dpad-right" data-key="arrowright" type="button" aria-label="Move Right">
+                        <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M18 12L8 19V5l10 7z"/></svg>
+                    </button>
+                    <button class="touch-btn touch-dir dpad-down" data-key="arrowdown" type="button" aria-label="Down or Crouch">
+                        <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M12 18L5 8h14l-7 10z"/></svg>
+                    </button>
+                </div>
+
+                <!-- Right Side: Reference Curved Arc (Climb, Crouch, Run, Large Jump) -->
+                <div class="touch-arc touch-actions" id="touch-actions">
+                    <button class="touch-btn touch-arc-climb" data-key="arrowup" type="button" aria-label="Climb Ladder">
+                        <svg viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true">
+                            <line x1="9" y1="3" x2="9" y2="25"/>
+                            <line x1="19" y1="3" x2="19" y2="25"/>
+                            <line x1="9" y1="8" x2="19" y2="8"/>
+                            <line x1="9" y1="14" x2="19" y2="14"/>
+                            <line x1="9" y1="20" x2="19" y2="20"/>
+                        </svg>
+                    </button>
+                    <button class="touch-btn touch-arc-crouch" data-key="arrowdown" type="button" aria-label="Crouch or Hide">
+                        <svg viewBox="0 0 32 32" width="32" height="32" fill="currentColor" aria-hidden="true">
+                            <circle cx="19" cy="9" r="3.4"/>
+                            <path d="M17.5 13.5c-2.6.2-5 1.7-6.4 3.8l-1.9 3.6c-.5.9 0 2.1 1 2.4l3.5 1.1-1.3 2.8a1.6 1.6 0 1 0 2.9 1.4l2.1-4.6c.4-.9 0-2-.9-2.4l-2.6-1 1.6-2.4 2.4 2.2c.4.4 1 .5 1.5.4l3.2-.8a1.5 1.5 0 1 0-.7-2.9l-2 .5-2.1-2.5c-.5-.7-1.1-1.4-2.3-1.6z"/>
+                            <path d="M10.5 23.2h5.2a1.4 1.4 0 0 1 0 2.8h-5.2a1.4 1.4 0 0 1 0-2.8z"/>
+                        </svg>
+                    </button>
+                    <button class="touch-btn touch-arc-run" data-key="shift" type="button" aria-label="Run Faster">
+                        <svg viewBox="0 0 32 32" width="32" height="32" fill="currentColor" aria-hidden="true">
+                            <line x1="3" y1="11" x2="9" y2="11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                            <line x1="2" y1="15.5" x2="8" y2="15.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                            <line x1="4" y1="20" x2="9" y2="20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                            <circle cx="20.5" cy="7.5" r="3"/>
+                            <path d="M15.2 12.6l3.7-1.1c1.1-.3 2.2.2 2.7 1.2l1.2 2.4 2.8 1a1.4 1.4 0 1 1-.9 2.6l-3.6-1.3c-.4-.1-.8-.4-1-.9l-.5-1-1.7 3.3 3.3 2.6c.4.3.6.8.5 1.3l-.9 4.2a1.5 1.5 0 1 1-2.9-.6l.7-3.3-3.1-2.4-1.6 3-3.3 2a1.5 1.5 0 1 1-1.5-2.6l2.6-1.6 2.5-4.8-2.2-1.1-1.8 1.5a1.3 1.3 0 1 1-1.7-2l2.6-2.2c.5-.4 1.2-.5 1.8-.2l1.6.7z"/>
+                        </svg>
+                    </button>
+                    <button class="touch-btn touch-arc-jump" data-key=" " type="button" aria-label="Jump">
+                        <svg viewBox="0 0 48 48" width="44" height="44" fill="currentColor" aria-hidden="true">
+                            <path d="M14 38c4.5-1.6 9.6-6.2 11.4-14.2H18L29.5 9l10.2 14.8h-7C31.2 33 23.2 38.6 14 38z"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="game.js"></script>
+</body>
+
+</html>
